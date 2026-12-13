@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Thapar Campus World</title>
+<style>body{font:16px system-ui;background:#0e1210;color:#eef2ee;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#9fd3ff}code{background:#222;padding:2px 6px;border-radius:4px}</style>
+</head><body><div id="m">Opening the Thapar 3D campus…</div>
+<script>
+var target = 'viewer/3d/?scene=thapar_campus_2km';
+if (location.protocol === 'file:') {
+  document.getElementById('m').innerHTML = '<h2>Start it with a local server</h2>Browsers block the 3D viewer when it is opened as a file.<br><br>' +
+    'Windows: double-click <b>start-windows.bat</b><br>Mac / Linux: run <code>sh start-mac-linux.sh</code><br><br>' +
+    'or run <code>python serve.py</code> in this folder';
+} else location.replace(target);
+</script></body></html>

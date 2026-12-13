@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>THAPAR | Campus World 3D</title>
+<style>
+:root{--glass:rgba(16,20,18,.78);--line:rgba(255,255,255,.12);--ink:#eef2ee;--dim:#a9b4ad;--acc:#e0673c;--ok:#7fd18b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1210;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#view{position:fixed;inset:0}
+#view canvas{display:block;touch-action:none}
+#panel{position:fixed;top:12px;left:12px;width:290px;max-height:calc(100% - 24px);overflow:auto;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;z-index:5}
+#panel.min .body{display:none}
+h1{font-size:17px;margin:0;letter-spacing:.02em}
+h1 b{color:var(--acc)}
+.sub{color:var(--dim);font-size:12px;margin:2px 0 10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+button,select{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;min-height:34px}
+button:hover{background:rgba(255,255,255,.14)}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+select{width:100%}
+.sec{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.sec>div:first-child{font-weight:600;font-size:12px;color:var(--dim);margin-bottom:4px}
+label.t{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+input[type=range]{width:100%}
+#toggle{position:absolute;top:10px;right:10px;padding:2px 8px;min-height:26px}
+#status{position:fixed;left:12px;bottom:12px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--dim);z-index:4;font-variant-numeric:tabular-nums}
+#info{position:fixed;right:12px;bottom:12px;width:260px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;z-index:4;display:none}
+#info h3{margin:0 0 4px;font-size:14px}
+#info table{border-collapse:collapse;width:100%}#info td{padding:1px 0;vertical-align:top}#info td:first-child{color:var(--dim);padding-right:8px}
+#mini{position:fixed;top:12px;right:12px;width:180px;height:180px;border-radius:10px;border:1px solid var(--line);z-index:4;background:#222}
+#cross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;display:none;z-index:3}
+#cross:before,#cross:after{content:"";position:absolute;background:rgba(255,255,255,.85)}
+#cross:before{left:6px;top:0;width:2px;height:14px}#cross:after{top:6px;left:0;height:2px;width:14px}
+#hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);background:var(--glass);padding:10px 16px;border-radius:10px;border:1px solid var(--line);display:none;z-index:4;text-align:center}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#0e1210;z-index:10}
+#loading .bar{width:260px;height:4px;background:#2a302c;border-radius:2px;overflow:hidden}#loading .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#loading small{color:var(--dim);max-width:340px;text-align:center}
+.lbl{position:fixed;transform:translate(-50%,-100%);font-size:11px;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff;white-space:nowrap;pointer-events:none;z-index:2}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#joy{position:fixed;left:24px;bottom:56px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:none;z-index:4;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.45)}
+.k{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+a{color:#9fd3ff}
+@media(max-width:640px){#panel{width:calc(100% - 210px);min-width:200px}#mini{width:120px;height:120px}#info{left:12px;right:12px;width:auto;bottom:52px}}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="labels"></div>
+<div id="cross"></div>
+<div id="joy"><i></i></div>
+<canvas id="mini" width="360" height="360"></canvas>
+
+<div id="panel">
+  <button id="toggle" title="Collapse">–</button>
+  <h1><b>THAPAR</b> | Campus World</h1>
+  <div class="sub" id="sceneTitle">Thapar Institute of Engineering &amp; Technology, Patiala</div>
+  <div class="body">
+    <select id="sceneSel" aria-label="Scene"></select>
+    <div class="row">
+      <button id="mOrbit" class="on">Orbit</button>
+      <button id="mWalk">Walk</button>
+      <button id="mAuto" title="Auto-walk along campus paths">Auto loop</button>
+      <button id="mRun" title="Run lock (R)">Run</button>
+    </div>
+    <div class="sec"><div>Layers</div>
+      <label class="t"><input type="checkbox" id="lSat" checked> Satellite ground</label>
+      <label class="t"><input type="checkbox" id="lBld" checked> Buildings</label>
+      <label class="t"><input type="checkbox" id="lRoad" checked> Roads &amp; paths</label>
+      <label class="t"><input type="checkbox" id="lTree" checked> Trees (OSM)</label>
+      <label class="t"><input type="checkbox" id="lSatTree" checked> Trees from imagery</label>
+      <label class="t"><input type="checkbox" id="lWater" checked> Water</label>
+      <label class="t"><input type="checkbox" id="lLbl" checked> Building names</label>
+      <label class="t"><input type="checkbox" id="lShadow" checked> Shadows</label>
+    </div>
+    <div class="sec"><div>Sunlight · <span id="sunTxt"></span></div>
+      <input type="range" id="sun" min="5.5" max="19.5" step="0.05" value="10.5" aria-label="Time of day (IST)">
+      <label class="t"><input type="checkbox" id="sunAnim"> Animate day</label>
+    </div>
+    <div class="sec"><div>Model</div>
+      <div class="row"><button id="exp">Export GLB</button><button id="reset">Restart view</button></div>
+      <div class="sub" id="srcTxt" style="margin:4px 0 0"></div>
+    </div>
+    <div class="sec sub" style="margin:0">
+      <b>Walk:</b> click scene to look · <span class="k">WASD</span> move · <span class="k">Shift</span> run · <span class="k">Space</span> jump · <span class="k">R</span> run lock · <span class="k">T</span> auto loop · <span class="k">Esc</span> release<br>
+      <b>Orbit:</b> drag pan · right-drag rotate · wheel zoom · click building for info<br>
+      Imagery © Esri, Maxar, Earthstar (or Google with key) · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · ODbL
+    </div>
+  </div>
+</div>
+
+<div id="status">Loading…</div>
+<div id="info"></div>
+<div id="hint">Click to look around · WASD to walk · Shift to run</div>
+<div id="loading"><div id="ltxt">Preparing campus world…</div><div class="bar"><i id="lbar"></i></div><small id="lsub"></small></div>
+
+<script type="module" src="app.js?v=20261203"></script>
+<script>
+// Classic (non-module) watchdog: explains why the page is stuck instead of hanging silently.
+(function () {
+  function show(t, s) { document.getElementById('ltxt').textContent = t; document.getElementById('lsub').innerHTML = s; }
+  if (location.protocol === 'file:') {
+    show('This page must be served, not opened as a file',
+      'Browsers block the 3D scripts on file:// pages.<br>Double-click <b>start-windows.bat</b> (Windows) or run <b>start-mac-linux.sh</b>,<br>or in the project folder run: <code>python serve.py</code><br>then open <a href="http://localhost:8123/viewer/3d/">http://localhost:8123/viewer/3d/</a>');
+    return;
+  }
+  setTimeout(function () {
+    if (!window.__thaparStarted) show('The 3D engine did not start',
+      'Could not load three.js from unpkg.com. Check your internet connection or ad-blocker, then reload.<br>Open the browser console (F12) for details.');
+  }, 15000);
+})();
+</script>
+</body>
+</html>

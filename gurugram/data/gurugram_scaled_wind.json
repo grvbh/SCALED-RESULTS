@@ -1,0 +1,87 @@
+{
+ "model": "SCALED-UrbanFlow",
+ "nx": 675,
+ "nz": 675,
+ "dx": 8.0,
+ "west": -2700.0,
+ "north": 2700.0,
+ "scale": 0.00025,
+ "units": "speed / 3 m/s reference (multiply by the reference wind at 8-12 m)",
+ "uref": 3.0,
+ "layers": [
+  [
+   0,
+   4,
+   "2 m (estimate)"
+  ],
+  [
+   4,
+   8,
+   "4\u20138 m"
+  ],
+  [
+   8,
+   12,
+   "8\u201312 m"
+  ],
+  [
+   12,
+   16,
+   "12\u201316 m"
+  ],
+  [
+   16,
+   20,
+   "16\u201320 m"
+  ],
+  [
+   20,
+   24,
+   "20\u201324 m"
+  ],
+  [
+   24,
+   28,
+   "24\u201328 m"
+  ],
+  [
+   28,
+   32,
+   "28\u201332 m"
+  ],
+  [
+   32,
+   36,
+   "32\u201336 m"
+  ],
+  [
+   36,
+   40,
+   "36\u201340 m"
+  ],
+  [
+   40,
+   44,
+   "40\u201344 m"
+  ]
+ ],
+ "approach_from_deg": [
+  175,
+  175,
+  202,
+  218,
+  227,
+  234,
+  239,
+  243,
+  244,
+  244,
+  261
+ ],
+ "origin_utm": [
+  702469.5431230278,
+  3149094.233804495
+ ],
+ "crs": "EPSG:32643",
+ "layout": "per layer: int16 E[nz*nx], int16 N[nz*nx] (row 0 = north, col 0 = west), packbits solid (padded to bytes)"
+}

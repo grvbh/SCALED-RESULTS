@@ -1,0 +1,43 @@
+{
+ "count": 103221,
+ "crs": "EPSG:32643",
+ "origin_utm": [
+  702469.5431230278,
+  3149094.233804495
+ ],
+ "bbox_utm": [
+  699969.3024413653,
+  3146593.993160734,
+  704969.7838046902,
+  3151594.474448256
+ ],
+ "sectors": [
+  "Sector-13",
+  "Sector-14",
+  "Sector-15",
+  "Sector-16",
+  "Sector-17",
+  "Sector-27",
+  "Sector-28",
+  "Sector-29",
+  "Sector-30",
+  "Sector-31",
+  "Sector-32",
+  "Sector-38",
+  "Sector-39",
+  "Sector-40",
+  "Sector-41",
+  "Sector-43",
+  "Sector-44",
+  "Sector-45",
+  "Sector-46",
+  "Sector-47",
+  "Sector-51",
+  "Sector-52",
+  "Sector-52A",
+  "Sector-53",
+  "Sector-56",
+  "Sector-57"
+ ],
+ "layout": "per building: uint32 id, float32 height_m, uint16 sector_index, uint16 n_rings; per ring: uint16 n_points, float32 [x,y]*n (local m, x east, y north)"
+}
